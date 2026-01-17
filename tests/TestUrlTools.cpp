@@ -1,5 +1,5 @@
 /*
- *  Copyright (C) 2025 KeePassXC Team <team@keepassxc.org>
+ *  Copyright (C) 2026 KeePassXC Team <team@keepassxc.org>
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -67,6 +67,18 @@ void TestUrlTools::testTopLevelDomain()
 
     for (const auto& u : baseUrls) {
         QCOMPARE(urlTools()->getBaseDomainFromUrl(u.first), u.second);
+    }
+}
+
+void TestUrlTools::testTopLevelDomainWithReturnOnlyLabel()
+{
+    QList<QPair<QString, QString>> urls{
+        {QString("https://another.example.co.uk"), QString("example")},
+        {QString("https://www.example.com"), QString("example")},
+    };
+
+    for (const auto& u : urls) {
+        QCOMPARE(urlTools()->getBaseDomainFromUrl(u.first, true), u.second);
     }
 }
 
