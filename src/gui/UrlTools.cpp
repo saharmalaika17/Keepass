@@ -26,24 +26,20 @@
 
 const QString UrlTools::URL_WILDCARD = "1kpxcwc1";
 
-Q_GLOBAL_STATIC(UrlTools, s_urlTools)
+namespace {
+    QUrl convertVariantToUrl(const QVariant& var)
+    {
+        QUrl url;
+        if (var.canConvert<QUrl>()) {
+            url = var.toUrl();
+        }
+        return url;
 
-UrlTools* UrlTools::instance()
-{
-    return s_urlTools;
-}
-
-QUrl UrlTools::convertVariantToUrl(const QVariant& var) const
-{
-    QUrl url;
-    if (var.canConvert<QUrl>()) {
-        url = var.toUrl();
     }
-    return url;
 }
 
 #if defined(KPXC_FEATURE_NETWORK) || defined(KPXC_FEATURE_BROWSER)
-QUrl UrlTools::getRedirectTarget(QNetworkReply* reply) const
+QUrl UrlTools::getRedirectTarget(QNetworkReply* reply)
 {
     QVariant var = reply->attribute(QNetworkRequest::RedirectionTargetAttribute);
     QUrl url = convertVariantToUrl(var);
@@ -56,7 +52,7 @@ QUrl UrlTools::getRedirectTarget(QNetworkReply* reply) const
  * Returns the base domain, e.g. https://another.example.co.uk -> example.co.uk
  * Up-to-date list can be found: https://publicsuffix.org/list/public_suffix_list.dat
  */
-QString UrlTools::getBaseDomainFromUrl(const QString& url) const
+QString UrlTools::getBaseDomainFromUrl(const QString& url)
 {
     auto qUrl = QUrl::fromUserInput(url);
 
@@ -85,7 +81,7 @@ QString UrlTools::getBaseDomainFromUrl(const QString& url) const
  *
  * Returns the TLD e.g. https://another.example.co.uk -> co.uk
  */
-QString UrlTools::getTopLevelDomainFromUrl(const QString& url) const
+QString UrlTools::getTopLevelDomainFromUrl(const QString& url)
 {
     auto host = QUrl::fromUserInput(url).host();
     if (isIpAddress(host)) {
@@ -112,7 +108,7 @@ QString UrlTools::getTopLevelDomainFromUrl(const QString& url) const
     return host;
 }
 
-bool UrlTools::isIpAddress(const QString& host) const
+bool UrlTools::isIpAddress(const QString& host)
 {
     // Handle IPv6 host with brackets, e.g [::1]
     const auto hostAddress = host.startsWith('[') && host.endsWith(']') ? host.mid(1, host.length() - 2) : host;
@@ -121,27 +117,29 @@ bool UrlTools::isIpAddress(const QString& host) const
 }
 #endif
 
+namespace
+{
+    QString trimUrl(QString&& url) {
+        url = url.trimmed();
+        if (url.endsWith('/')) {
+            url.chop(1); // Removes the last character
+        }
+        return url;
+    }
+}
+
 // Returns true if URLs are identical. Paths with "/" are removed during comparison.
 // URLs without scheme reverts to https.
 // Special handling is needed because QUrl::matches() with QUrl::StripTrailingSlash does not strip "/" paths.
-bool UrlTools::isUrlIdentical(const QString& first, const QString& second) const
+bool UrlTools::isUrlIdentical(QString first, QString second)
 {
-    auto trimUrl = [](QString url) {
-        url = url.trimmed();
-        if (url.endsWith("/")) {
-            url.remove(url.length() - 1, 1);
-        }
-
-        return url;
-    };
-
     if (first.isEmpty() || second.isEmpty()) {
         return false;
     }
 
     // Replace URL wildcards for comparison if found
-    const auto firstUrl = trimUrl(QString(first).replace("*", UrlTools::URL_WILDCARD));
-    const auto secondUrl = trimUrl(QString(second).replace("*", UrlTools::URL_WILDCARD));
+    const auto&& firstUrl = trimUrl(std::move(first.replace("*", UrlTools::URL_WILDCARD)));
+    const auto&& secondUrl = trimUrl(std::move(second.replace("*", UrlTools::URL_WILDCARD)));
     if (firstUrl == secondUrl) {
         return true;
     }
@@ -149,7 +147,7 @@ bool UrlTools::isUrlIdentical(const QString& first, const QString& second) const
     return QUrl(firstUrl).matches(QUrl(secondUrl), QUrl::StripTrailingSlash);
 }
 
-bool UrlTools::isUrlValid(const QString& urlField, bool looseComparison) const
+bool UrlTools::isUrlValid(const QString& urlField, bool looseComparison)
 {
     if (urlField.isEmpty() || urlField.startsWith("cmd://", Qt::CaseInsensitive)
         || urlField.startsWith("kdbx://", Qt::CaseInsensitive) || urlField.startsWith("{REF:A", Qt::CaseInsensitive)) {
@@ -211,8 +209,8 @@ bool UrlTools::isUrlValid(const QString& urlField, bool looseComparison) const
     return true;
 }
 
-bool UrlTools::domainHasIllegalCharacters(const QString& domain) const
+bool UrlTools::domainHasIllegalCharacters(const QString& domain)
 {
-    QRegularExpression re(R"([\s\^#|/:<>\?@\[\]\\])");
+    const QRegularExpression re(R"([\s\^#|/:<>\?@\[\]\\])");
     return re.match(domain).hasMatch();
 }
