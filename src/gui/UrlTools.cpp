@@ -211,6 +211,6 @@ bool UrlTools::isUrlValid(const QString& urlField, bool looseComparison)
 
 bool UrlTools::domainHasIllegalCharacters(const QString& domain)
 {
-    const QRegularExpression re(R"([\s\^#|/:<>\?@\[\]\\])");
+    static const QRegularExpression re(R"([\s\^#|/:<>\?@\[\]\\])");
     return re.match(domain).hasMatch();
 }
