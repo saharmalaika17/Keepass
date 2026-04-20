@@ -1,6 +1,6 @@
 /*
+ *  Copyright (C) 2025 KeePassXC Team <team@keepassxc.org>
  *  Copyright (C) 2015 Enrico Mariotti <enricomariotti@yahoo.it>
- *  Copyright (C) 2017 KeePassXC Team <team@keepassxc.org>
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -28,7 +28,7 @@ void TestCsvParser::writeToFile(const QString& contents)
         QFAIL("Cannot open temporary file!");
     }
     QTextStream out(file.data());
-    out.setCodec("UTF-8");
+    out.setEncoding(QStringConverter::Utf8);
     out << contents;
     out.flush();
     file->close();

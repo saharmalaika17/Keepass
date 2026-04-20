@@ -1,6 +1,6 @@
 /*
+ *  Copyright (C) 2026 KeePassXC Team <team@keepassxc.org>
  *  Copyright (C) 2010 Felix Geyer <debfx@fobos.de>
- *  Copyright (C) 2020 KeePassXC Team <team@keepassxc.org>
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -353,7 +353,7 @@ void TestGui::testMergeDatabase()
     QSignalSpy dbMergeSpy(m_dbWidget.data(), SIGNAL(databaseMerged(QSharedPointer<Database>)));
     QApplication::processEvents();
 
-    // set file to merge from
+    // Set file to merge from
     fileDialog()->setNextFileName(QString(KEEPASSX_TEST_DATA_DIR).append("/MergeDatabase.kdbx"));
     triggerAction("actionDatabaseMerge");
 
@@ -364,9 +364,21 @@ void TestGui::testMergeDatabase()
     QTest::keyClicks(editPasswordMerge, "a");
     QTest::keyClick(editPasswordMerge, Qt::Key_Enter);
 
-    // confirm merge in confirmation dialog
-    QTRY_VERIFY(QApplication::focusWindow()->title().contains("Merge"));
-    QTest::keyClick(QApplication::focusWidget(), Qt::Key_Enter);
+    // Confirm merge in confirmation dialog
+    auto focusedWindow = QApplication::topLevelWindows().last();
+    QVERIFY(focusedWindow);
+    QTRY_VERIFY(focusedWindow->title().contains("Merge"));
+
+    auto topLevelWidgets = QApplication::topLevelWidgets();
+    QWidget* mergeDialog = nullptr;
+    for (auto* widget : topLevelWidgets) {
+        if (widget && widget->objectName() == "MergeDialog") {
+            mergeDialog = widget;
+        }
+    }
+
+    QVERIFY(mergeDialog);
+    QTest::keyClick(mergeDialog, Qt::Key_Enter);
 
     QTRY_COMPARE(dbMergeSpy.count(), 1);
     QTRY_VERIFY(m_tabWidget->tabText(m_tabWidget->currentIndex()).contains("*"));
@@ -681,8 +693,8 @@ void TestGui::testEditEntry()
 
     // Test entry colors (simulate choosing a color)
     editEntryWidget->switchToPage(EditEntryWidget::Page::Advanced);
-    auto fgColor = QString("#FF0000");
-    auto bgColor = QString("#0000FF");
+    auto fgColor = QColor(255, 0, 0);
+    auto bgColor = QColor(0, 0, 255);
     // Set foreground color
     auto colorButton = editEntryWidget->findChild<QPushButton*>("fgColorButton");
     auto colorCheckBox = editEntryWidget->findChild<QCheckBox*>("fgColorCheckBox");
@@ -716,9 +728,9 @@ void TestGui::testEditEntry()
     // Confirm edit was made
     QCOMPARE(m_dbWidget->currentMode(), DatabaseWidget::Mode::ViewMode);
     QCOMPARE(entry->title(), QString("Sample Entry_test"));
-    QCOMPARE(entry->foregroundColor().toUpper(), fgColor.toUpper());
+    QCOMPARE(entry->foregroundColor().toUpper(), fgColor.name().toUpper());
     QCOMPARE(entryItem.data(Qt::ForegroundRole), QVariant(fgColor));
-    QCOMPARE(entry->backgroundColor().toUpper(), bgColor.toUpper());
+    QCOMPARE(entry->backgroundColor().toUpper(), bgColor.name().toUpper());
     QCOMPARE(entryItem.data(Qt::BackgroundRole), QVariant(bgColor));
     QCOMPARE(entry->historyItems().size(), ++editCount);
 
@@ -2146,7 +2158,7 @@ void TestGui::testShortcutConfig()
     ActionCollection::instance()->addAction(a);
     QVERIFY(ActionCollection::instance()->actions().contains(a));
 
-    const QKeySequence seq(Qt::CTRL + Qt::SHIFT + Qt::ALT + Qt::Key_N);
+    const QKeySequence seq(Qt::CTRL | Qt::SHIFT | Qt::ALT | Qt::Key_N);
     ActionCollection::instance()->setDefaultShortcut(a, seq);
     QCOMPARE(ActionCollection::instance()->defaultShortcut(a), seq);
 
@@ -2157,7 +2169,7 @@ void TestGui::testShortcutConfig()
     QVERIFY(v);
 
     // Change shortcut and save
-    const QKeySequence newSeq(Qt::CTRL + Qt::SHIFT + Qt::ALT + Qt::Key_M);
+    const QKeySequence newSeq(Qt::CTRL | Qt::SHIFT | Qt::ALT | Qt::Key_M);
     a->setShortcut(newSeq);
     QVERIFY(a->shortcut() != ActionCollection::instance()->defaultShortcut(a));
     ActionCollection::instance()->saveShortcuts();
