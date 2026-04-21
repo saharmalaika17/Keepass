@@ -19,11 +19,10 @@
 #define KEEPASSXC_URLTOOLS_H
 
 #include "config-keepassx.h"
-#include <QObject>
-#include <QUrl>
-#include <QVariant>
+#include <QString>
 #if defined(KPXC_FEATURE_NETWORK) || defined(KPXC_FEATURE_BROWSER)
-#include <QNetworkReply>
+#include <QUrl>
+class QNetworkReply;
 #endif
 
 namespace UrlTools

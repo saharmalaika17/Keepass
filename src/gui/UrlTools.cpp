@@ -20,9 +20,13 @@
 #include <QHostAddress>
 #include <QNetworkCookie>
 #include <QNetworkCookieJar>
+#include <QNetworkReply>
+#include <QVariant>
 #endif
 #include <QRegularExpression>
 #include <QUrl>
+
+#include <utility>
 
 const QString UrlTools::URL_WILDCARD = "1kpxcwc1";
 
