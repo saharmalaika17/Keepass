@@ -134,8 +134,8 @@ bool UrlTools::isUrlIdentical(QString first, QString second)
     }
 
     // Replace URL wildcards for comparison if found
-    const auto&& firstUrl = trimUrl(std::move(first.replace("*", UrlTools::URL_WILDCARD)));
-    const auto&& secondUrl = trimUrl(std::move(second.replace("*", UrlTools::URL_WILDCARD)));
+    const auto&& firstUrl = trimUrl(std::move(first.replace("*", URL_WILDCARD)));
+    const auto&& secondUrl = trimUrl(std::move(second.replace("*", URL_WILDCARD)));
     if (firstUrl == secondUrl) {
         return true;
     }
@@ -170,7 +170,7 @@ bool UrlTools::isUrlValid(const QString& urlField, bool looseComparison)
                 return false;
             }
 
-            url.replace("*", UrlTools::URL_WILDCARD);
+            url.replace("*", URL_WILDCARD);
         }
     }
 
@@ -187,9 +187,9 @@ bool UrlTools::isUrlValid(const QString& urlField, bool looseComparison)
 
 #if defined(KPXC_FEATURE_NETWORK) || defined(KPXC_FEATURE_BROWSER)
     // Prevent TLD wildcards
-    if (looseComparison && url.contains(UrlTools::URL_WILDCARD)) {
+    if (looseComparison && url.contains(URL_WILDCARD)) {
         const auto tld = getTopLevelDomainFromUrl(url);
-        if (tld.contains(UrlTools::URL_WILDCARD) || qUrl.host() == QString("%1.%2").arg(UrlTools::URL_WILDCARD, tld)) {
+        if (tld.contains(URL_WILDCARD) || qUrl.host() == QString("%1.%2").arg(URL_WILDCARD, tld)) {
             return false;
         }
     }
