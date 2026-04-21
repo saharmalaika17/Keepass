@@ -26,23 +26,14 @@
 
 const QString UrlTools::URL_WILDCARD = "1kpxcwc1";
 
-namespace {
-    QUrl convertVariantToUrl(const QVariant& var)
-    {
-        QUrl url;
-        if (var.canConvert<QUrl>()) {
-            url = var.toUrl();
-        }
-        return url;
-
-    }
-}
-
 #if defined(KPXC_FEATURE_NETWORK) || defined(KPXC_FEATURE_BROWSER)
 QUrl UrlTools::getRedirectTarget(QNetworkReply* reply)
 {
+    QUrl url;
     QVariant var = reply->attribute(QNetworkRequest::RedirectionTargetAttribute);
-    QUrl url = convertVariantToUrl(var);
+    if (var.canConvert<QUrl>()) {
+        url = var.toUrl();
+    }
     return url;
 }
 
@@ -119,14 +110,15 @@ bool UrlTools::isIpAddress(const QString& host)
 
 namespace
 {
-    QString trimUrl(QString&& url) {
+    QString trimUrl(QString&& url)
+    {
         url = url.trimmed();
         if (url.endsWith('/')) {
             url.chop(1); // Removes the last character
         }
         return url;
     }
-}
+} // namespace
 
 // Returns true if URLs are identical. Paths with "/" are removed during comparison.
 // URLs without scheme reverts to https.
